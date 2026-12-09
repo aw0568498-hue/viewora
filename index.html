@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewora — See Your Website in Every Browser & Device</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI", Arial, sans-serif; }
+body { background:#070b1a; color:#e8edfb; min-height:100vh; }
+.wrap { max-width:1060px; margin:0 auto; padding:26px 16px 40px 16px; }
+.logo { text-align:center; color:#f5c542; font-size:34px; font-weight:bold; letter-spacing:1px; }
+.tag { text-align:center; color:#9fb0d8; font-size:14px; margin-top:4px; }
+.bar { display:flex; gap:10px; margin-top:22px; }
+.bar input { flex:1; background:#141a33; border:1.5px solid #3a4568; border-radius:10px; color:#fff; font-size:16px; padding:13px 16px; outline:none; }
+.bar input:focus { border-color:#f5c542; }
+.bar button { background:#f5c542; color:#1a1033; border:none; font-size:16px; font-weight:bold; padding:13px 26px; border-radius:10px; cursor:pointer; }
+.bar button:disabled { opacity:0.5; }
+.active { display:none; margin-top:14px; background:#0f2b1a; border:1.5px solid #22c55e; color:#4ade80; border-radius:10px; padding:10px 16px; font-weight:bold; }
+.stats { display:none; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:14px; }
+.stat { background:#141a33; border:1px solid #2c3766; border-radius:10px; text-align:center; padding:10px 4px; }
+.stat .v { color:#fff; font-size:21px; font-weight:bold; }
+.stat .k { color:#9fb0d8; font-size:11.5px; margin-top:2px; }
+h2 { color:#ffd98a; font-size:18px; margin:24px 0 10px 0; }
+.views { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.view { background:#101736; border:1.5px solid #2c3766; border-radius:12px; overflow:hidden; }
+.view .vh { display:flex; justify-content:space-between; align-items:center; padding:9px 12px; background:#141a33; }
+.view .vn { font-weight:bold; font-size:14.5px; }
+.view select { background:#0b1024; color:#cdd8f5; border:1px solid #3a4568; border-radius:7px; padding:4px 6px; max-width:55%; font-size:12px; }
+.frame { position:relative; overflow:hidden; height:290px; background:#fff; }
+.frame iframe { border:none; transform-origin:top left; background:#fff; }
+.dark iframe { filter:invert(0.92) hue-rotate(180deg); }
+table.pages { width:100%; border-collapse:collapse; font-size:13.5px; }
+table.pages td, table.pages th { border-bottom:1px solid #2c3766; padding:8px 8px; text-align:left; vertical-align:top; }
+table.pages th { color:#9fb0d8; font-size:12px; }
+.pass { color:#4ade80; font-weight:bold; } .fail { color:#f87171; font-weight:bold; }
+.url { color:#cdd8f5; word-break:break-all; }
+.gen { display:none; width:100%; margin-top:20px; background:#14532d; border:1.5px solid #22c55e; color:#fff; font-size:17px; font-weight:bold; padding:14px; border-radius:10px; cursor:pointer; }
+.note { color:#7c8ab0; font-size:12px; margin-top:14px; line-height:1.6; }
+.err { display:none; margin-top:14px; background:#450a0a; border:1.5px solid #f87171; color:#fca5a5; border-radius:10px; padding:10px 16px; }
+#report { display:none; }
+@media print { body * { visibility:hidden; } #report, #report * { visibility:visible; } #report { display:block !important; position:absolute; top:0; left:0; width:100%; color:#000; background:#fff; padding:20px; } }
+</style></head>
+<body>
+<div class="wrap">
+<div class="logo">👁 VIEWORA</div>
+<div class="tag">See your website in every browser &amp; device — paste a link, we detect all pages and check them for you. Free &amp; public.</div>
+<div class="bar"><input id="url" placeholder="Paste any website link — e.g. https://yourwebsite.com"><button id="go">TEST NOW</button></div>
+<div class="active" id="active">✔ LINK ACTIVE — checking…</div>
+<div class="err" id="err"></div>
+<div class="stats" id="stats">
+<div class="stat"><div class="v" id="sFound">–</div><div class="k">Pages Detected</div></div>
+<div class="stat"><div class="v" id="sPass" style="color:#4ade80">–</div><div class="k">Passed</div></div>
+<div class="stat"><div class="v" id="sFail" style="color:#f87171">–</div><div class="k">Failed</div></div>
+<div class="stat"><div class="v" id="sAvg">–</div><div class="k">Avg Load Time</div></div>
+</div>
+<h2 id="viewsTitle" style="display:none">Live Views — every page auto-set</h2>
+<div class="views" id="views"></div>
+<h2 id="pagesTitle" style="display:none">Page Checks</h2>
+<table class="pages" id="pagesTable" style="display:none"><thead><tr><th>Page</th><th>Title</th><th>Load</th><th>Size</th><th>Result</th></tr></thead><tbody id="pagesBody"></tbody></table>
+<button class="gen" id="gen">📩 GENERATE REPORT</button>
+<div class="note">Note: some big websites block embedding in other pages — if a view stays blank, the page checks below still show the real result. Viewora checks pages from its server, the way a fresh visitor's browser would receive them.</div>
+</div>
+<div id="report"></div>
+<script>
+var DEVICES = [
+  { name: "Desktop — Chrome", w: 1920, h: 1080 },
+  { name: "Laptop — Edge", w: 1366, h: 768 },
+  { name: "Tablet — Safari", w: 768, h: 1024 },
+  { name: "Android — Chrome Mobile", w: 390, h: 844 },
+  { name: "iPhone — Safari Mobile", w: 390, h: 844 },
+  { name: "Desktop — Dark Mode", w: 1440, h: 900, dark: true }
+];
+var lastData = null;
+
+function setFrame(frame, url, dev) {
+  frame.innerHTML = "";
+  var ifr = document.createElement("iframe");
+  ifr.src = url;
+  ifr.style.width = dev.w + "px";
+  ifr.style.height = "1200px";
+  frame.appendChild(ifr);
+  var boxW = frame.clientWidth || 480;
+  var scale = boxW / dev.w;
+  ifr.style.transform = "scale(" + scale + ")";
+}
+
+function renderViews(pages) {
+  var views = document.getElementById("views");
+  views.innerHTML = "";
+  DEVICES.forEach(function (dev, i) {
+    var card = document.createElement("div");
+    card.className = "view" + (dev.dark ? " dark" : "");
+    var head = document.createElement("div"); head.className = "vh";
+    var nm = document.createElement("span"); nm.className = "vn"; nm.textContent = dev.name;
+    var sel = document.createElement("select");
+    pages.forEach(function (p, j) { var o = document.createElement("option"); o.value = p.url; o.textContent = "Page " + (j + 1); sel.appendChild(o); });
+    sel.selectedIndex = Math.min(i, pages.length - 1);
+    var frame = document.createElement("div"); frame.className = "frame";
+    sel.onchange = function () { setFrame(frame, sel.value, dev); };
+    head.appendChild(nm); head.appendChild(sel);
+    card.appendChild(head); card.appendChild(frame);
+    views.appendChild(card);
+    setTimeout(function () { setFrame(frame, sel.value, dev); }, 30);
+  });
+}
+
+document.getElementById("go").onclick = async function () {
+  var url = document.getElementById("url").value.trim();
+  var err = document.getElementById("err");
+  err.style.display = "none";
+  if (!url) { err.textContent = "Please paste a website link first."; err.style.display = "block"; return; }
+  var btn = this; btn.disabled = true; btn.textContent = "CHECKING…";
+  var act = document.getElementById("active"); act.style.display = "block"; act.textContent = "✔ LINK ACTIVE — detecting pages…";
+  try {
+    var res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: url }) });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Check failed");
+    lastData = data;
+    act.textContent = "✔ LINK ACTIVE — " + data.pagesFound + " pages detected & checked";
+    document.getElementById("sFound").textContent = data.pagesFound;
+    document.getElementById("sPass").textContent = data.passed;
+    document.getElementById("sFail").textContent = data.failed;
+    document.getElementById("sAvg").textContent = (data.avgMs / 1000).toFixed(1) + "s";
+    document.getElementById("stats").style.display = "grid";
+    document.getElementById("viewsTitle").style.display = "block";
+    document.getElementById("pagesTitle").style.display = "block";
+    document.getElementById("pagesTable").style.display = "table";
+    document.getElementById("gen").style.display = "block";
+    var tb = document.getElementById("pagesBody"); tb.innerHTML = "";
+    data.pages.forEach(function (p) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td class='url'></td><td></td><td></td><td></td><td></td>";
+      tr.children[0].textContent = p.url;
+      tr.children[1].textContent = p.title || "—";
+      tr.children[2].textContent = (p.ms / 1000).toFixed(1) + "s";
+      tr.children[3].textContent = p.sizeKB + " KB";
+      tr.children[4].innerHTML = p.pass ? "<span class='pass'>✔ PASS</span>" : "<span class='fail'>✖ FAIL (" + p.status + ")</span>";
+      tb.appendChild(tr);
+    });
+    renderViews(data.pages);
+  } catch (e) {
+    act.style.display = "none";
+    err.textContent = "Could not check this site: " + e.message;
+    err.style.display = "block";
+  }
+  btn.disabled = false; btn.textContent = "TEST NOW";
+};
+
+document.getElementById("gen").onclick = function () {
+  if (!lastData) return;
+  var d = lastData;
+  var rows = d.pages.map(function (p, i) {
+    return "<tr><td>" + (i + 1) + "</td><td>" + p.url + "</td><td>" + (p.title || "—") + "</td><td>" + (p.ms / 1000).toFixed(1) + "s</td><td>" + (p.pass ? "PASS" : "FAIL (" + p.status + ")") + "</td></tr>";
+  }).join("");
+  document.getElementById("report").innerHTML =
+    "<h1>VIEWORA — Test Report</h1><p>Website: " + d.site + "<br>Date: " + new Date(d.checkedAt).toLocaleString() +
+    "<br>Pages: " + d.pagesFound + " | Passed: " + d.passed + " | Failed: " + d.failed + " | Avg load: " + (d.avgMs / 1000).toFixed(1) + "s</p>" +
+    "<table border='1' cellspacing='0' cellpadding='6' style='border-collapse:collapse;font-size:13px'><tr><th>#</th><th>Page</th><th>Title</th><th>Load</th><th>Result</th></tr>" + rows + "</table>" +
+    "<p>Generated by Viewora — public website testing tool.</p>";
+  window.print();
+};
+</script>
+</body></html>
