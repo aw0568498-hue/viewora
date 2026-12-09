@@ -144,6 +144,10 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (req.url === '/bg.jpg') {
+    const fp = path.join(PUB, 'bg.jpg');
+    if (fs.existsSync(fp)) { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }); fs.createReadStream(fp).pipe(res); return; }
+  }
   if (req.url !== '/' && req.url !== '/index.html') { res.writeHead(404); res.end('Not found'); return; }
   const fp = path.join(PUB, 'index.html');
   res.writeHead(200, { 'Content-Type': 'text/html' });
