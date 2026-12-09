@@ -76,6 +76,19 @@ td{padding:9px 11px;border-bottom:1px solid rgba(120,135,220,.14);word-break:bre
 .gen{background:linear-gradient(180deg,#4ade80,#22c55e 55%,#15803d);color:#04160a;box-shadow:0 8px 26px rgba(34,197,94,.4)}
 .stat .ic{font-size:19px;display:block;margin-bottom:3px}
 .pstep{text-align:center;color:var(--mut);font-size:13.5px;margin-top:8px;display:none}
+
+.gstrip{display:none;background:linear-gradient(90deg,#8a5f00,#f5b301,#8a5f00);color:#1d1400;font-weight:800;text-align:center;border-radius:12px;padding:12px 14px;margin-top:16px;font-size:15.5px;box-shadow:0 6px 22px rgba(245,179,1,.35)}
+.gstrip.show{display:block;animation:fadeUp .4s ease both}
+.progwrap{display:none;margin-top:14px;background:rgba(10,40,22,.6);border:1.5px solid #1f9d55;border-radius:12px;padding:10px 14px}
+.progwrap.show{display:block}
+.progwrap .plabel{display:flex;justify-content:space-between;color:#4ade80;font-weight:700;font-size:14px;margin-bottom:7px}
+.pbar{height:12px;background:#0a1410;border-radius:8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:8px;transition:width .45s ease;box-shadow:0 0 14px rgba(74,222,128,.7)}
+.tiles{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin-top:16px}
+.tiles.show{display:grid}
+.tile{background:rgba(16,22,54,.6);border:1.5px solid rgba(245,179,1,.55);border-radius:16px;padding:18px 8px 14px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 26px rgba(0,0,0,.4);animation:fadeUp .5s ease both}
+.tile .vlogo{width:52px;height:52px}
+.tile .tname{font-weight:700;font-size:15px;margin:9px 0 8px}
 </style></head>
 <body><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="wrap">
 <div class="crown">👑</div>
@@ -93,6 +106,10 @@ td{padding:9px 11px;border-bottom:1px solid rgba(120,135,220,.14);word-break:bre
 <div class="stat"><span class="ic">✘</span><b id="sFail">0</b><span>Failed</span></div>
 <div class="stat"><span class="ic">⚡</span><b id="sAvg">–</b><span>Avg Load Time</span></div>
 </div>
+<div class="gstrip" id="gstrip1"></div>
+<div class="progwrap" id="progwrap"><div class="plabel"><span>Progress</span><span id="pcount">0 / 6</span></div><div class="pbar"><i id="pfill"></i></div></div>
+<div class="tiles" id="tiles"></div>
+<div class="gstrip" id="gstrip2">✔ Har Browser Me Alag Page — Auto Set</div>
 </div>
 <div id="viewsWrap" style="display:none"><h2>🖥 Live Views — har view me alag page (dropdown se badlo)</h2><div class="grid" id="views"></div></div>
 <div id="checksWrap" style="display:none"><h2>📋 Page Checks</h2><table><thead><tr><th>Page</th><th>Status</th><th>Time</th><th>Size</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -130,6 +147,21 @@ document.getElementById('go').onclick=function(){
     countUp('sFound',d.pagesFound);countUp('sPass',d.passed);countUp('sFail',d.failed);
     document.getElementById('sAvg').textContent=d.avgMs>=1000?(d.avgMs/1000).toFixed(1)+'s':d.avgMs+'ms';
     document.getElementById('stats').className='stats show';
+    var gs1=document.getElementById('gstrip1');gs1.textContent='✔ '+d.pagesFound+' Pages Detected — Auto Set in All Browsers';gs1.className='gstrip show';
+    document.getElementById('gstrip2').className='gstrip show';
+    var pw=document.getElementById('progwrap');pw.className='progwrap show';
+    var pf=document.getElementById('pfill'),pc=document.getElementById('pcount');pf.style.width='0';pc.textContent='0 / 6';
+    var tiles=document.getElementById('tiles');tiles.innerHTML='';tiles.className='tiles show';
+    VIEWS.forEach(function(v,i){
+      var p=d.pages[i%d.pages.length];
+      var t=document.createElement('div');t.className='tile';t.style.animationDelay=(i*0.08)+'s';
+      t.innerHTML=LOGOS[v[3]]+'<div class="tname">'+v[0].split(' — ')[1]+'</div><span class="badge testing">◌ TESTING</span>';
+      tiles.appendChild(t);
+      setTimeout(function(){
+        t.querySelector('.badge').outerHTML=badge(p.pass);
+        var done=i+1;pf.style.width=(done/6*100)+'%';pc.textContent=done+' / 6';
+      },600+i*450);
+    });
     var vw=document.getElementById('views');vw.innerHTML='';
     VIEWS.forEach(function(v,i){
       var p=d.pages[i%d.pages.length];
