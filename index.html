@@ -2,159 +2,140 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viewora — See Your Website in Every Browser & Device</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI", Arial, sans-serif; }
-body { background:#070b1a; color:#e8edfb; min-height:100vh; }
-.wrap { max-width:1060px; margin:0 auto; padding:26px 16px 40px 16px; }
-.logo { text-align:center; color:#f5c542; font-size:34px; font-weight:bold; letter-spacing:1px; }
-.tag { text-align:center; color:#9fb0d8; font-size:14px; margin-top:4px; }
-.bar { display:flex; gap:10px; margin-top:22px; }
-.bar input { flex:1; background:#141a33; border:1.5px solid #3a4568; border-radius:10px; color:#fff; font-size:16px; padding:13px 16px; outline:none; }
-.bar input:focus { border-color:#f5c542; }
-.bar button { background:#f5c542; color:#1a1033; border:none; font-size:16px; font-weight:bold; padding:13px 26px; border-radius:10px; cursor:pointer; }
-.bar button:disabled { opacity:0.5; }
-.active { display:none; margin-top:14px; background:#0f2b1a; border:1.5px solid #22c55e; color:#4ade80; border-radius:10px; padding:10px 16px; font-weight:bold; }
-.stats { display:none; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:14px; }
-.stat { background:#141a33; border:1px solid #2c3766; border-radius:10px; text-align:center; padding:10px 4px; }
-.stat .v { color:#fff; font-size:21px; font-weight:bold; }
-.stat .k { color:#9fb0d8; font-size:11.5px; margin-top:2px; }
-h2 { color:#ffd98a; font-size:18px; margin:24px 0 10px 0; }
-.views { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.view { background:#101736; border:1.5px solid #2c3766; border-radius:12px; overflow:hidden; }
-.view .vh { display:flex; justify-content:space-between; align-items:center; padding:9px 12px; background:#141a33; }
-.view .vn { font-weight:bold; font-size:14.5px; }
-.view select { background:#0b1024; color:#cdd8f5; border:1px solid #3a4568; border-radius:7px; padding:4px 6px; max-width:55%; font-size:12px; }
-.frame { position:relative; overflow:hidden; height:290px; background:#fff; }
-.frame iframe { border:none; transform-origin:top left; background:#fff; }
-.dark iframe { filter:invert(0.92) hue-rotate(180deg); }
-table.pages { width:100%; border-collapse:collapse; font-size:13.5px; }
-table.pages td, table.pages th { border-bottom:1px solid #2c3766; padding:8px 8px; text-align:left; vertical-align:top; }
-table.pages th { color:#9fb0d8; font-size:12px; }
-.pass { color:#4ade80; font-weight:bold; } .fail { color:#f87171; font-weight:bold; }
-.url { color:#cdd8f5; word-break:break-all; }
-.gen { display:none; width:100%; margin-top:20px; background:#14532d; border:1.5px solid #22c55e; color:#fff; font-size:17px; font-weight:bold; padding:14px; border-radius:10px; cursor:pointer; }
-.note { color:#7c8ab0; font-size:12px; margin-top:14px; line-height:1.6; }
-.err { display:none; margin-top:14px; background:#450a0a; border:1.5px solid #f87171; color:#fca5a5; border-radius:10px; padding:10px 16px; }
-#report { display:none; }
-@media print { body * { visibility:hidden; } #report, #report * { visibility:visible; } #report { display:block !important; position:absolute; top:0; left:0; width:100%; color:#000; background:#fff; padding:20px; } }
+:root{--bg:#070b1a;--card:#0d1330;--line:#232c52;--gold:#f5b301;--gold2:#ffd34d;--txt:#eef1ff;--mut:#aab3d6;--grn:#22c55e;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(1000px 500px at 50% -100px,#16225c 0%,var(--bg) 55%);color:var(--txt);min-height:100vh}
+.wrap{max-width:1060px;margin:0 auto;padding:26px 16px 50px}
+.logo{text-align:center;font-size:46px;font-weight:900;letter-spacing:3px;background:linear-gradient(180deg,#ffe27a,#f5b301 60%,#c77f00);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 34px rgba(245,179,1,.25)}
+.tag{text-align:center;color:var(--mut);margin:6px 0 18px;font-size:15.5px}
+.strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.chip{background:linear-gradient(180deg,#1a1440,#0d1330);border:1.5px solid var(--gold);color:var(--gold2);border-radius:22px;padding:7px 16px;font-size:13.5px;font-weight:700;box-shadow:0 0 14px rgba(245,179,1,.15)}
+.bar{display:flex;gap:10px;margin-bottom:14px}
+.bar input{flex:1;background:var(--card);border:2px solid #2a3565;border-radius:12px;padding:15px 18px;font-size:16.5px;color:var(--txt);outline:none}
+.bar input:focus{border-color:var(--gold)}
+.bar button{background:linear-gradient(180deg,#ffd34d,#f5b301);color:#181200;font-weight:900;border:none;border-radius:12px;padding:15px 34px;font-size:16.5px;cursor:pointer;letter-spacing:.5px;box-shadow:0 4px 18px rgba(245,179,1,.35)}
+.bar button:disabled{opacity:.55;cursor:wait}
+.prog{height:8px;background:#131a3d;border-radius:6px;overflow:hidden;display:none;margin-bottom:14px}
+.prog i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#f5b301,#ffe27a,#f5b301);border-radius:6px;animation:slide 1.1s infinite linear}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(280%)}}
+.status{display:none;border-radius:12px;padding:13px 18px;font-weight:700;margin-bottom:16px;font-size:16.5px}
+.status.ok{display:block;background:#0d2b1a;border:1.5px solid #1f9d55;color:#4ade80}
+.status.bad{display:block;background:#2b0d0d;border:1.5px solid #b91c1c;color:#f87171}
+.stats{display:none;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.stats.show{display:flex}
+.stat{flex:1;min-width:130px;background:linear-gradient(180deg,#141b42,var(--card));border:1.5px solid var(--gold);border-radius:14px;padding:18px 8px;text-align:center;box-shadow:0 0 16px rgba(245,179,1,.12)}
+.stat b{display:block;font-size:32px;color:var(--gold)}
+.stat span{font-size:12.5px;color:var(--mut)}
+h2{font-size:19px;margin:20px 0 12px;color:var(--gold2);letter-spacing:.4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.view{background:var(--card);border:1.5px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:13px}
+.view h3{font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{padding:3px 11px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap}
+.pass{background:#0d2b1a;color:#4ade80;border:1px solid #1f9d55}
+.fail{background:#2b0d0d;color:#f87171;border:1px solid #b91c1c}
+.view select{width:100%;margin:9px 0;background:#0a0f28;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12.5px}
+.frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin:0 auto}
+.frame iframe{border:0;display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+th{text-align:left;color:var(--mut);padding:10px;border-bottom:2px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid #1a2145;word-break:break-all}
+.gen{display:none;margin:22px auto 0;background:linear-gradient(180deg,#ffd34d,#f5b301);color:#181200;font-weight:900;border:none;border-radius:12px;padding:15px 38px;font-size:16.5px;cursor:pointer;box-shadow:0 4px 18px rgba(245,179,1,.35)}
+.gen.show{display:block}
+.note{color:var(--mut);font-size:13px;text-align:center;margin-top:10px;line-height:1.55}
+.help{margin-top:26px;background:linear-gradient(180deg,#141b42,var(--card));border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;text-align:center;color:var(--mut);font-size:14.5px;line-height:1.65}
+.help b{color:var(--gold2)}
+#report{display:none}
+@media print{body{background:#fff;color:#000}.wrap>*{display:none}#report{display:block;color:#000}#report table{border-color:#999;background:#fff}#report td,#report th{border-color:#bbb;color:#000}}
+
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;z-index:-1;animation:drift 14s ease-in-out infinite alternate}
+.blob.b1{width:420px;height:420px;background:#2743c7;top:-120px;left:-100px}
+.blob.b2{width:380px;height:380px;background:#8a5a00;bottom:-140px;right:-80px;animation-delay:-6s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.15)}}
+.logo{position:relative;display:inline-block}
+.logoWrap{text-align:center}
+.shine{position:relative;overflow:hidden}
+.view{animation:fadeUp .55s ease both;transition:transform .25s ease, box-shadow .25s ease}
+.view:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(245,179,1,.18)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.status.ok{animation:fadeUp .4s ease both}
+.bar button{transition:transform .2s ease, box-shadow .2s ease}
+.bar button:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(245,179,1,.5)}
 </style></head>
-<body>
-<div class="wrap">
-<div class="logo">👁 VIEWORA</div>
+<body><div class="blob b1"></div><div class="blob b2"></div><div class="wrap">
+<div class="logoWrap"><div class="logo">👁 VIEWORA</div></div>
 <div class="tag">See your website in every browser &amp; device — paste a link, we detect all pages and check them for you. Free &amp; public.</div>
-<div class="bar"><input id="url" placeholder="Paste any website link — e.g. https://yourwebsite.com"><button id="go">TEST NOW</button></div>
-<div class="active" id="active">✔ LINK ACTIVE — checking…</div>
-<div class="err" id="err"></div>
+<div class="strip"><span class="chip">✔ PAGES AUTO-DETECT — 30 TAK</span><span class="chip">✔ 6 DEVICE VIEWS</span><span class="chip">✔ HAR PAGE PASS / FAIL</span><span class="chip">✔ FREE — NO SIGNUP</span></div>
+<div class="bar"><input id="url" type="text" placeholder="Paste any website link — e.g. https://example.com"><button id="go">TEST NOW</button></div>
+<div class="prog" id="prog"><i></i></div>
+<div class="status" id="status"></div>
 <div class="stats" id="stats">
-<div class="stat"><div class="v" id="sFound">–</div><div class="k">Pages Detected</div></div>
-<div class="stat"><div class="v" id="sPass" style="color:#4ade80">–</div><div class="k">Passed</div></div>
-<div class="stat"><div class="v" id="sFail" style="color:#f87171">–</div><div class="k">Failed</div></div>
-<div class="stat"><div class="v" id="sAvg">–</div><div class="k">Avg Load Time</div></div>
+<div class="stat"><b id="sFound">0</b><span>Pages Detected</span></div>
+<div class="stat"><b id="sPass">0</b><span>Passed</span></div>
+<div class="stat"><b id="sFail">0</b><span>Failed</span></div>
+<div class="stat"><b id="sAvg">–</b><span>Avg Load Time</span></div>
 </div>
-<h2 id="viewsTitle" style="display:none">Live Views — every page auto-set</h2>
-<div class="views" id="views"></div>
-<h2 id="pagesTitle" style="display:none">Page Checks</h2>
-<table class="pages" id="pagesTable" style="display:none"><thead><tr><th>Page</th><th>Title</th><th>Load</th><th>Size</th><th>Result</th></tr></thead><tbody id="pagesBody"></tbody></table>
-<button class="gen" id="gen">📩 GENERATE REPORT</button>
-<div class="note">Note: some big websites block embedding in other pages — if a view stays blank, the page checks below still show the real result. Viewora checks pages from its server, the way a fresh visitor's browser would receive them.</div>
-</div>
+<div id="viewsWrap" style="display:none"><h2>🖥 Live Views — har view me alag page (dropdown se badlo)</h2><div class="grid" id="views"></div></div>
+<div id="checksWrap" style="display:none"><h2>📋 Page Checks</h2><table><thead><tr><th>Page</th><th>Status</th><th>Time</th><th>Size</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<button class="gen" id="gen">⬇ GENERATE REPORT</button>
+<div class="note">Note: some big websites block embedding in other pages — if a view stays blank, the page checks below still show the real result.<br>Viewora checks pages from its server, the way a fresh visitor's browser would receive them.</div>
+<div class="help"><b>Ye tool sab ke liye free hai</b> — apni website kisi bhi device par kaisi dikhti hai aur kaun sa page kharab hai, ek click me pata kar lo.<br>Koi signup nahi, koi paisa nahi — bas link dalo aur result dekho. ✔</div>
 <div id="report"></div>
+</div>
 <script>
-var DEVICES = [
-  { name: "Desktop — Chrome", w: 1920, h: 1080 },
-  { name: "Laptop — Edge", w: 1366, h: 768 },
-  { name: "Tablet — Safari", w: 768, h: 1024 },
-  { name: "Android — Chrome Mobile", w: 390, h: 844 },
-  { name: "iPhone — Safari Mobile", w: 390, h: 844 },
-  { name: "Desktop — Dark Mode", w: 1440, h: 900, dark: true }
-];
-var lastData = null;
-
-function setFrame(frame, url, dev) {
-  frame.innerHTML = "";
-  var ifr = document.createElement("iframe");
-  ifr.src = url;
-  ifr.style.width = dev.w + "px";
-  ifr.style.height = "1200px";
-  frame.appendChild(ifr);
-  var boxW = frame.clientWidth || 480;
-  var scale = boxW / dev.w;
-  ifr.style.transform = "scale(" + scale + ")";
-}
-
-function renderViews(pages) {
-  var views = document.getElementById("views");
-  views.innerHTML = "";
-  DEVICES.forEach(function (dev, i) {
-    var card = document.createElement("div");
-    card.className = "view" + (dev.dark ? " dark" : "");
-    var head = document.createElement("div"); head.className = "vh";
-    var nm = document.createElement("span"); nm.className = "vn"; nm.textContent = dev.name;
-    var sel = document.createElement("select");
-    pages.forEach(function (p, j) { var o = document.createElement("option"); o.value = p.url; o.textContent = "Page " + (j + 1); sel.appendChild(o); });
-    sel.selectedIndex = Math.min(i, pages.length - 1);
-    var frame = document.createElement("div"); frame.className = "frame";
-    sel.onchange = function () { setFrame(frame, sel.value, dev); };
-    head.appendChild(nm); head.appendChild(sel);
-    card.appendChild(head); card.appendChild(frame);
-    views.appendChild(card);
-    setTimeout(function () { setFrame(frame, sel.value, dev); }, 30);
-  });
-}
-
-document.getElementById("go").onclick = async function () {
-  var url = document.getElementById("url").value.trim();
-  var err = document.getElementById("err");
-  err.style.display = "none";
-  if (!url) { err.textContent = "Please paste a website link first."; err.style.display = "block"; return; }
-  var btn = this; btn.disabled = true; btn.textContent = "CHECKING…";
-  var act = document.getElementById("active"); act.style.display = "block"; act.textContent = "✔ LINK ACTIVE — detecting pages…";
-  try {
-    var res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: url }) });
-    var data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Check failed");
-    lastData = data;
-    act.textContent = "✔ LINK ACTIVE — " + data.pagesFound + " pages detected & checked";
-    document.getElementById("sFound").textContent = data.pagesFound;
-    document.getElementById("sPass").textContent = data.passed;
-    document.getElementById("sFail").textContent = data.failed;
-    document.getElementById("sAvg").textContent = (data.avgMs / 1000).toFixed(1) + "s";
-    document.getElementById("stats").style.display = "grid";
-    document.getElementById("viewsTitle").style.display = "block";
-    document.getElementById("pagesTitle").style.display = "block";
-    document.getElementById("pagesTable").style.display = "table";
-    document.getElementById("gen").style.display = "block";
-    var tb = document.getElementById("pagesBody"); tb.innerHTML = "";
-    data.pages.forEach(function (p) {
-      var tr = document.createElement("tr");
-      tr.innerHTML = "<td class='url'></td><td></td><td></td><td></td><td></td>";
-      tr.children[0].textContent = p.url;
-      tr.children[1].textContent = p.title || "—";
-      tr.children[2].textContent = (p.ms / 1000).toFixed(1) + "s";
-      tr.children[3].textContent = p.sizeKB + " KB";
-      tr.children[4].innerHTML = p.pass ? "<span class='pass'>✔ PASS</span>" : "<span class='fail'>✖ FAIL (" + p.status + ")</span>";
-      tb.appendChild(tr);
+var VIEWS=[["Desktop — Chrome",1920,820],["Laptop — Edge",1366,640],["Tablet — Safari",768,560],["Android — Chrome Mobile",390,560],["iPhone — Safari Mobile",390,560],["Desktop — Dark Mode",1440,720]];
+var lastData=null;
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function badge(p){return p?'<span class="badge pass">✔ PASS</span>':'<span class="badge fail">✘ FAIL</span>'}
+function countUp(id,target){var el=document.getElementById(id);var t0=null;function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/700,1);el.textContent=Math.round(target*p);if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+document.getElementById('go').onclick=function(){
+  var u=document.getElementById('url').value.trim();
+  var st=document.getElementById('status'),btn=document.getElementById('go'),prog=document.getElementById('prog');
+  if(!u){st.className='status bad';st.textContent='Pehle koi website link dalo.';return}
+  btn.disabled=true;btn.textContent='TESTING…';prog.style.display='block';st.className='status';st.style.display='none';
+  fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u})})
+  .then(function(r){return r.json()}).then(function(d){
+    btn.disabled=false;btn.textContent='TEST NOW';prog.style.display='none';
+    if(d.error){st.className='status bad';st.textContent='✘ '+d.error;return}
+    lastData=d;
+    st.className='status ok';st.textContent='✔ LINK ACTIVE — '+d.pagesFound+' pages detected & checked';
+    countUp('sFound',d.pagesFound);countUp('sPass',d.passed);countUp('sFail',d.failed);
+    document.getElementById('sAvg').textContent=d.avgMs>=1000?(d.avgMs/1000).toFixed(1)+'s':d.avgMs+'ms';
+    document.getElementById('stats').className='stats show';
+    var vw=document.getElementById('views');vw.innerHTML='';
+    VIEWS.forEach(function(v,i){
+      var p=d.pages[i%d.pages.length];
+      var card=document.createElement('div');card.className='view';card.style.animationDelay=(i*0.09)+'s';
+      var opts=d.pages.map(function(pg,j){return '<option value="'+esc(pg.url)+'"'+(pg===p?' selected':'')+'>'+(j+1)+'. '+esc(pg.url)+'</option>'}).join('');
+      card.innerHTML='<h3>'+v[0]+' '+badge(p.pass)+'</h3><select>'+opts+'</select><div class="frame" style="width:100%;height:300px"><iframe sandbox="allow-scripts allow-same-origin" style="width:'+v[1]+'px;height:'+v[2]+'px;transform-origin:0 0" src="'+esc(p.url)+'"></iframe></div>';
+      var ifr=card.querySelector('iframe'),fr=card.querySelector('.frame');
+      function fit(){var w=fr.clientWidth;ifr.style.transform='scale('+(w/v[1])+')';fr.style.height=(v[2]*(w/v[1]))+'px'}
+      setTimeout(fit,60);
+      card.querySelector('select').onchange=function(e){
+        ifr.src=e.target.value;
+        var pg=d.pages.find(function(x){return x.url===e.target.value});
+        card.querySelector('h3').innerHTML=v[0]+' '+badge(pg?pg.pass:false);
+      };
+      vw.appendChild(card);
     });
-    renderViews(data.pages);
-  } catch (e) {
-    act.style.display = "none";
-    err.textContent = "Could not check this site: " + e.message;
-    err.style.display = "block";
-  }
-  btn.disabled = false; btn.textContent = "TEST NOW";
+    document.getElementById('viewsWrap').style.display='block';
+    var rows=document.getElementById('rows');rows.innerHTML='';
+    d.pages.forEach(function(p){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+esc(p.url)+'</td><td>'+(p.status||'—')+'</td><td>'+p.ms+' ms</td><td>'+p.sizeKB+' KB</td><td>'+badge(p.pass)+'</td>';
+      rows.appendChild(tr);
+    });
+    document.getElementById('checksWrap').style.display='block';
+    document.getElementById('gen').className='gen show';
+  }).catch(function(){
+    btn.disabled=false;btn.textContent='TEST NOW';prog.style.display='none';
+    st.className='status bad';st.textContent='✘ Check nahi ho saka — link theek se likho (https:// ke sath).';
+  });
 };
-
-document.getElementById("gen").onclick = function () {
-  if (!lastData) return;
-  var d = lastData;
-  var rows = d.pages.map(function (p, i) {
-    return "<tr><td>" + (i + 1) + "</td><td>" + p.url + "</td><td>" + (p.title || "—") + "</td><td>" + (p.ms / 1000).toFixed(1) + "s</td><td>" + (p.pass ? "PASS" : "FAIL (" + p.status + ")") + "</td></tr>";
-  }).join("");
-  document.getElementById("report").innerHTML =
-    "<h1>VIEWORA — Test Report</h1><p>Website: " + d.site + "<br>Date: " + new Date(d.checkedAt).toLocaleString() +
-    "<br>Pages: " + d.pagesFound + " | Passed: " + d.passed + " | Failed: " + d.failed + " | Avg load: " + (d.avgMs / 1000).toFixed(1) + "s</p>" +
-    "<table border='1' cellspacing='0' cellpadding='6' style='border-collapse:collapse;font-size:13px'><tr><th>#</th><th>Page</th><th>Title</th><th>Load</th><th>Result</th></tr>" + rows + "</table>" +
-    "<p>Generated by Viewora — public website testing tool.</p>";
+document.getElementById('gen').onclick=function(){
+  if(!lastData)return;
+  var d=lastData,rows=d.pages.map(function(p,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(p.url)+'</td><td>'+(p.status||'—')+'</td><td>'+p.ms+' ms</td><td>'+(p.pass?'PASS':'FAIL')+'</td></tr>'}).join('');
+  var vrows=VIEWS.map(function(v,i){var p=d.pages[i%d.pages.length];return '<tr><td>'+v[0]+'</td><td>'+esc(p.url)+'</td><td>'+(p.pass?'PASS':'FAIL')+'</td></tr>'}).join('');
+  document.getElementById('report').innerHTML='<h1>VIEWORA — Website Test Report</h1><p>Site: '+esc(d.site)+'<br>Checked: '+esc(d.checkedAt)+'<br>Pages: '+d.pagesFound+' · Passed: '+d.passed+' · Failed: '+d.failed+' · Avg load: '+d.avgMs+' ms</p><h2>Device Views</h2><table><tr><th>View</th><th>Page Shown</th><th>Result</th></tr>'+vrows+'</table><h2>Page Checks</h2><table><tr><th>#</th><th>Page</th><th>Status</th><th>Time</th><th>Result</th></tr>'+rows+'</table>';
   window.print();
 };
-</script>
-</body></html>
+</script></div></body></html>

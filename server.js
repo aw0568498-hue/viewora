@@ -1,5 +1,6 @@
 // Viewora — public website testing tool (no dependencies, pure Node)
 const http = require('http');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -76,6 +77,22 @@ async function checkSite(siteUrl) {
   return { site: siteUrl, pagesFound: results.length, passed, failed: results.length - passed, avgMs: avg, pages: results, checkedAt: new Date().toISOString() };
 }
 
+// ---- Admin (password protected): site ki asal report sirf owner ke liye ----
+const DATA_FILE = path.join(__dirname, 'viewora_data.json');
+let DB = { passHash: null, tests: [] };
+try { if (fs.existsSync(DATA_FILE)) DB = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch (e) {}
+function saveDB() { try { fs.writeFileSync(DATA_FILE, JSON.stringify(DB)); } catch (e) {} }
+const sessions = new Set();
+function isAdmin(req) {
+  const c = (req.headers.cookie || '').split(';').map(s => s.trim());
+  return c.some(x => x.startsWith('vw_admin=') && sessions.has(x.slice(9)));
+}
+function recordTest(site, found, passed, failed) {
+  DB.tests.unshift({ site, found, passed, failed, at: new Date().toISOString() });
+  if (DB.tests.length > 50) DB.tests.length = 50;
+  saveDB();
+}
+
 const server = http.createServer((req, res) => {
   if (req.method === 'POST' && req.url === '/api/check') {
     let data = '';
@@ -88,11 +105,42 @@ const server = http.createServer((req, res) => {
         const parsed = new URL(u);
         const out = await checkSite(parsed.origin + (parsed.pathname === '/' ? '' : parsed.pathname));
         res.writeHead(200, { 'Content-Type': 'application/json' });
+        recordTest(out.site, out.pagesFound, out.passed, out.failed);
         res.end(JSON.stringify(out));
       } catch (e) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Invalid URL or site unreachable' }));
       }
+    });
+    return;
+  }
+  if (req.url === '/admin') {
+    const fp = path.join(PUB, 'admin.html');
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    fs.createReadStream(fp).pipe(res); return;
+  }
+  if (req.url === '/api/admin' && req.method === 'GET') {
+    if (!DB.passHash) { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ setup: true })); return; }
+    if (!isAdmin(req)) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'login required' })); return; }
+    const today = new Date().toISOString().slice(0, 10);
+    const todayCount = DB.tests.filter(t => t.at.slice(0, 10) === today).length;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ total: DB.tests.length, today: todayCount, tests: DB.tests.slice(0, 20) })); return;
+  }
+  if (req.url === '/api/admin' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      let pw = '';
+      try { pw = String(JSON.parse(body).password || ''); } catch (e) {}
+      if (pw.length < 4) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'password kam az kam 4 characters' })); return; }
+      const hash = crypto.createHash('sha256').update(pw).digest('hex');
+      if (!DB.passHash) { DB.passHash = hash; saveDB(); }
+      else if (hash !== DB.passHash) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'ghalat password' })); return; }
+      const tok = crypto.randomBytes(18).toString('hex');
+      sessions.add(tok);
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': 'vw_admin=' + tok + '; Path=/; HttpOnly; Max-Age=86400' });
+      res.end(JSON.stringify({ ok: true }));
     });
     return;
   }
