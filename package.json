@@ -1,8 +1,1 @@
-{
-  "name": "viewora",
-  "version": "1.0.0",
-  "description": "Viewora — public website testing tool: paste a link, auto-detect pages, view in every device, get one report.",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
-}
+{"dependencies":{"express":"^4.19.2"},"main":"server.js","name":"viewora","scripts":{"start":"node server.js"},"version":"1.0.0"}
