@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viewora — See Your Website in Every Browser & Device</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Segoe+UI&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#05060f;--gold:#f5b301;--gold2:#ffd34d;--txt:#f2f4ff;--mut:#a7b0d8;--grn:#22c55e;--red:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -63,20 +64,34 @@ td{padding:9px 11px;border-bottom:1px solid rgba(120,135,220,.14);word-break:bre
 .help b{color:var(--gold2)}
 #report{display:none}
 @media print{body{background:#fff;color:#000}.wrap>*{display:none}#report{display:block;color:#000}#report table{border-color:#999;background:#fff}#report td,#report th{border-color:#bbb;color:#000}}
+
+.logo{font-family:'Cinzel',serif}
+.crown{text-align:center;font-size:44px;filter:drop-shadow(0 0 18px rgba(245,179,1,.65));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.spark{position:fixed;border-radius:50%;background:radial-gradient(circle,#ffe27a,#f5b301 60%,transparent 70%);z-index:0;pointer-events:none;animation:twinkle var(--d,3s) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15;transform:translateY(0)}to{opacity:.9;transform:translateY(-16px)}}
+.vlogo{width:27px;height:27px;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.vhead .lname{display:flex;align-items:center;gap:9px}
+.badge.testing{background:#2b1a05;color:#fbbf24;border:1px solid #b45309}
+.gen{background:linear-gradient(180deg,#4ade80,#22c55e 55%,#15803d);color:#04160a;box-shadow:0 8px 26px rgba(34,197,94,.4)}
+.stat .ic{font-size:19px;display:block;margin-bottom:3px}
+.pstep{text-align:center;color:var(--mut);font-size:13.5px;margin-top:8px;display:none}
 </style></head>
 <body><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="wrap">
-<div class="logoWrap"><div class="logo">👁 VIEWORA</div></div>
+<div class="crown">👑</div>
+<div class="logoWrap"><div class="logo">VIEWORA</div></div>
 <div class="tag">See your website in every browser &amp; device — paste a link, we detect all pages and check them for you. Free &amp; public.</div>
 <div class="strip"><span class="chip">✔ PAGES AUTO-DETECT — 30 TAK</span><span class="chip">✔ 6 DEVICE VIEWS</span><span class="chip">✔ HAR PAGE PASS / FAIL</span><span class="chip">✔ FREE — NO SIGNUP</span></div>
 <div class="panel">
 <div class="bar"><input id="url" type="text" placeholder="Paste any website link — e.g. https://example.com"><button id="go">TEST NOW</button></div>
 <div class="prog" id="prog"><i></i></div>
+<div class="pstep" id="pstep">Site se rabta ho raha hai…</div>
 <div class="status" id="status"></div>
 <div class="stats" id="stats">
-<div class="stat"><b id="sFound">0</b><span>Pages Detected</span></div>
-<div class="stat"><b id="sPass">0</b><span>Passed</span></div>
-<div class="stat"><b id="sFail">0</b><span>Failed</span></div>
-<div class="stat"><b id="sAvg">–</b><span>Avg Load Time</span></div>
+<div class="stat"><span class="ic">📄</span><b id="sFound">0</b><span>Pages Detected</span></div>
+<div class="stat"><span class="ic">✔</span><b id="sPass">0</b><span>Passed</span></div>
+<div class="stat"><span class="ic">✘</span><b id="sFail">0</b><span>Failed</span></div>
+<div class="stat"><span class="ic">⚡</span><b id="sAvg">–</b><span>Avg Load Time</span></div>
 </div>
 </div>
 <div id="viewsWrap" style="display:none"><h2>🖥 Live Views — har view me alag page (dropdown se badlo)</h2><div class="grid" id="views"></div></div>
@@ -87,7 +102,13 @@ td{padding:9px 11px;border-bottom:1px solid rgba(120,135,220,.14);word-break:bre
 <div id="report"></div>
 </div>
 <script>
-var VIEWS=[["Desktop — Chrome",1920,820],["Laptop — Edge",1366,640],["Tablet — Safari",768,560],["Android — Chrome Mobile",390,560],["iPhone — Safari Mobile",390,560],["Desktop — Dark Mode",1440,720]];
+var LOGOS={
+chrome:'<svg class="vlogo" viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" fill="#4285F4" stroke="#fff" stroke-width="2.5"/><path d="M24 4a20 20 0 0 1 17.3 10H24a10 10 0 0 0-8.7 5L6.7 14A20 20 0 0 1 24 4z" fill="#EA4335"/><path d="M41.3 14A20 20 0 0 1 24 44l8.6-15A10 10 0 0 0 34 24z" fill="#FBBC05"/><path d="M24 44A20 20 0 0 1 6.7 14l8.6 15A10 10 0 0 0 24 34z" fill="#34A853"/></svg>',
+safari:'<svg class="vlogo" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#1B88E4"/><circle cx="24" cy="24" r="21" fill="none" stroke="#dbeafe" stroke-width="2"/><path d="M31 17 L26.5 26.5 L17 31 L21.5 21.5 Z" fill="#fff"/><path d="M31 17 L26.5 26.5 L24 24 Z" fill="#EA4335"/></svg>',
+edge:'<svg class="vlogo" viewBox="0 0 48 48"><path d="M40 28c-1 7-6 13-14 14C15 43 6 35 6 25 6 14 15 5 26 5c8 0 15 5 16 13 .6 5-3 8-7 8H17c1 5 4 7 8 7 3 0 5-1 7-3-1 4 1 6 4 6 2 0 4-3 4-8z" fill="#0EB2D6"/><path d="M26 5c8 0 15 5 16 13 .6 5-3 8-7 8h-4c3-3 4-6 3-10C33 10 30 6 26 5z" fill="#0C7CD6" opacity=".65"/></svg>',
+android:'<svg class="vlogo" viewBox="0 0 48 48"><path d="M10 20a14 9 0 0 1 28 0v12a2 2 0 0 1-2 2h-3v7a3 3 0 0 1-6 0v-7h-6v7a3 3 0 0 1-6 0v-7h-3a2 2 0 0 1-2-2z" fill="#3DDC84"/><circle cx="18" cy="15" r="1.8" fill="#07331a"/><circle cx="30" cy="15" r="1.8" fill="#07331a"/><path d="M15 10l3 3M33 10l-3 3" stroke="#3DDC84" stroke-width="2.2" stroke-linecap="round"/></svg>',
+apple:'<svg class="vlogo" viewBox="0 0 48 48"><path d="M24 12c-1-4 1-8 5-9 0 4-2 8-5 9zM33 15c-3-2-6 1-9 1s-6-3-9-1c-5 3-6 12-3 19 2 4 5 9 8 9 3 0 4-2 8-2s5 2 8 2c3 0 6-5 8-9-4-2-5-8-3-12-2-3-5-6-8-7z" fill="#e8ecf8"/></svg>'};
+var VIEWS=[["Desktop — Chrome",1920,820,"chrome"],["Laptop — Edge",1366,640,"edge"],["Tablet — Safari",768,560,"safari"],["Android — Chrome Mobile",390,560,"android"],["iPhone — Safari Mobile",390,560,"apple"],["Desktop — Dark Mode",1440,720,"chrome"]];
 var lastData=null;
 function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function badge(p){return p?'<span class="badge pass">✔ PASS</span>':'<span class="badge fail">✘ FAIL</span>'}
@@ -97,9 +118,12 @@ document.getElementById('go').onclick=function(){
   var st=document.getElementById('status'),btn=document.getElementById('go'),prog=document.getElementById('prog');
   if(!u){st.className='status bad';st.textContent='Pehle koi website link dalo.';return}
   btn.disabled=true;btn.textContent='TESTING…';prog.style.display='block';st.className='status';st.style.display='none';
+  var ps=document.getElementById('pstep');ps.style.display='block';
+  var steps=['Site se rabta ho raha hai…','Pages dhoondh rahe hain…','Har page check ho raha hai…','Browsers me views tayyar ho rahe hain…'],si=0;
+  var siv=setInterval(function(){si=(si+1)%steps.length;ps.textContent=steps[si]},1100);
   fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u})})
   .then(function(r){return r.json()}).then(function(d){
-    btn.disabled=false;btn.textContent='TEST NOW';prog.style.display='none';
+    btn.disabled=false;btn.textContent='TEST NOW';prog.style.display='none';clearInterval(siv);ps.style.display='none';
     if(d.error){st.className='status bad';st.textContent='✘ '+d.error;return}
     lastData=d;
     st.className='status ok';st.textContent='✔ LINK ACTIVE — '+d.pagesFound+' pages detected & checked';
@@ -111,15 +135,16 @@ document.getElementById('go').onclick=function(){
       var p=d.pages[i%d.pages.length];
       var card=document.createElement('div');card.className='view';card.style.animationDelay=(i*0.09)+'s';
       var opts=d.pages.map(function(pg,j){return '<option value="'+esc(pg.url)+'"'+(pg===p?' selected':'')+'>'+(j+1)+'. '+esc(pg.url)+'</option>'}).join('');
-      card.innerHTML='<div class="vhead"><span>'+v[0]+'</span>'+badge(p.pass)+'</div><select>'+opts+'</select><div class="window"><div class="chrome"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="addr">'+esc(p.url)+'</span></div><div class="frame" style="width:100%;height:300px"><iframe sandbox="allow-scripts allow-same-origin" style="width:'+v[1]+'px;height:'+v[2]+'px;transform-origin:0 0" src="'+esc(p.url)+'"></iframe></div></div>';
+      card.innerHTML='<div class="vhead"><span class="lname">'+LOGOS[v[3]]+v[0]+'</span><span class="tbadge">'+'<span class="badge testing">◌ TESTING</span>'+'</span></div><select>'+opts+'</select><div class="window"><div class="chrome"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="addr">'+esc(p.url)+'</span></div><div class="frame" style="width:100%;height:300px"><iframe sandbox="allow-scripts allow-same-origin" style="width:'+v[1]+'px;height:'+v[2]+'px;transform-origin:0 0" src="'+esc(p.url)+'"></iframe></div></div>';
       var ifr=card.querySelector('iframe'),fr=card.querySelector('.frame'),addr=card.querySelector('.addr');
       function fit(){var w=fr.clientWidth;ifr.style.transform='scale('+(w/v[1])+')';fr.style.height=(v[2]*(w/v[1]))+'px'}
       setTimeout(fit,60);
       card.querySelector('select').onchange=function(e){
         ifr.src=e.target.value;addr.textContent=e.target.value;
         var pg=d.pages.find(function(x){return x.url===e.target.value});
-        card.querySelector('.vhead').innerHTML='<span>'+v[0]+'</span>'+badge(pg?pg.pass:false);
+        card.querySelector('.vhead').innerHTML='<span class="lname">'+LOGOS[v[3]]+v[0]+'</span>'+badge(pg?pg.pass:false);
       };
+      setTimeout(function(){var tb=card.querySelector('.tbadge');if(tb)tb.outerHTML=badge(p.pass);},500+i*450);
       vw.appendChild(card);
     });
     document.getElementById('viewsWrap').style.display='block';
@@ -132,10 +157,11 @@ document.getElementById('go').onclick=function(){
     document.getElementById('checksWrap').style.display='block';
     document.getElementById('gen').className='gen show';
   }).catch(function(){
-    btn.disabled=false;btn.textContent='TEST NOW';prog.style.display='none';
+    btn.disabled=false;btn.textContent='TEST NOW';prog.style.display='none';clearInterval(siv);document.getElementById('pstep').style.display='none';
     st.className='status bad';st.textContent='✘ Check nahi ho saka — link theek se likho (https:// ke sath).';
   });
 };
+(function(){for(var i=0;i<26;i++){var s=document.createElement('span');s.className='spark';var sz=(2+Math.random()*3.5)+'px';s.style.width=sz;s.style.height=sz;s.style.left=(Math.random()*100)+'vw';s.style.top=(Math.random()*100)+'vh';s.style.setProperty('--d',(2.2+Math.random()*3.5)+'s');s.style.animationDelay=(-Math.random()*4)+'s';document.body.appendChild(s)}})();
 document.getElementById('gen').onclick=function(){
   if(!lastData)return;
   var d=lastData,rows=d.pages.map(function(p,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(p.url)+'</td><td>'+(p.status||'—')+'</td><td>'+p.ms+' ms</td><td>'+(p.pass?'PASS':'FAIL')+'</td></tr>'}).join('');
