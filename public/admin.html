@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIEWORA ADMIN</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="panel">
+<h1>🛡️ <span class="gold">ADMIN PANEL</span></h1>
+<div class="sub">LIVE CONTROL — VIEWORA</div>
+<div id="loginBox">
+<input id="pass" type="password" placeholder="Enter Admin Password" style="width:100%;margin-bottom:10px">
+<button class="bigGold" onclick="login()">UNLOCK ADMIN 🔓</button>
+</div>
+<div id="adminBox" style="display:none">
+<div class="statGrid"><div class="stat"><b id="sToday">0</b>Tests Today</div><div class="stat"><b id="sTotal">0</b>Total Tests</div><div class="stat"><b id="sPages">0</b>Pages Checked</div></div>
+<h3 style="margin-top:16px;color:#FFD700">Recent Tests</h3>
+<div id="list"></div>
+</div>
+</div>
+<script>
+let PWD="";
+async function login(){
+  PWD=document.getElementById('pass').value;
+  const r=await fetch('/api/admin-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:PWD})});
+  const d=await r.json();
+  if(!d.ok) return alert('Wrong Password ❌');
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('adminBox').style.display='block';
+  load();
+}
+async function load(){
+  const r=await fetch('/api/admin-tests',{headers:{'x-admin':PWD}});
+  const d=await r.json();
+  document.getElementById('sToday').textContent=d.today;
+  document.getElementById('sTotal').textContent=d.total;
+  document.getElementById('sPages').textContent=d.pages;
+  document.getElementById('list').innerHTML=d.list.map(t=>`<div class="testRow"><b>${t.website}</b> — Test ID <b style="color:#FFD700">${t.testId}</b><br>Pages: ${t.total} | Passed: ${t.passed} | Failed: ${t.failed}<br>Time: ${t.time}<br><a href="${t.url}" target="_blank" style="color:#00FF88">Open Website ↗</a></div>`).join('') || 'No tests yet.';
+}
+</script></body></html>

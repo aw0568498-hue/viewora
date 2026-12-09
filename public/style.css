@@ -1,0 +1,33 @@
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#050A1F;color:#fff;min-height:100vh;padding:16px;position:relative;overflow-x:hidden}
+body:before{content:"✦ ✨ ★ ✦ ✨ ★ ✦";position:fixed;top:0;left:0;right:0;text-align:center;color:#FFD700;opacity:.3;font-size:20px;pointer-events:none;z-index:0}
+.panel{position:relative;z-index:1;background:linear-gradient(145deg,rgba(10,18,48,.95),rgba(14,27,69,.95));border:2px solid #FFD700;border-radius:22px;padding:20px;margin:0 auto 20px;max-width:820px;box-shadow:0 0 30px rgba(255,215,0,.35),inset 0 0 25px rgba(255,215,0,.08);backdrop-filter:blur(10px)}
+.gold{color:#FFD700;text-shadow:0 0 15px #FFD700,0 0 35px #ffaa00}
+h1{text-align:center;font-size:34px;letter-spacing:2px}
+.sub{text-align:center;color:#FFD700;font-weight:700;margin:6px 0 16px}
+.linkRow{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:220px;background:#020617;color:#fff;border:1px solid #FFD70066;padding:13px;border-radius:12px;font-size:15px}
+.badge{background:#00FF88;color:#000;font-weight:900;padding:10px 14px;border-radius:20px;font-size:13px;box-shadow:0 0 18px #00FF88;display:none}
+.badge.show{display:block}
+.goldBar{background:linear-gradient(90deg,#FFD700,#FFAA00,#FFD700);background-size:200% 100%;animation:shine 2s infinite linear;color:#000;font-weight:900;text-align:center;padding:11px;border-radius:12px;margin:14px 0;box-shadow:0 0 22px #FFD700}
+@keyframes shine{to{background-position:200% 0}}
+.progress{background:#1a1a1a;height:14px;border-radius:20px;overflow:hidden}
+.progress div{height:100%;width:0%;background:linear-gradient(90deg,#00FF88,#FFD700);transition:.5s;box-shadow:0 0 12px #00FF88}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:#0B1738;border:2px solid #FFD700;border-radius:16px;padding:14px;text-align:center;box-shadow:0 0 14px rgba(255,215,0,.25)}
+.card.active{border-color:#FF6B00;box-shadow:0 0 28px #FF6B00}
+.card.pass{border-color:#00FF88;box-shadow:0 0 28px #00FF88}
+.btn{border:none;padding:11px;border-radius:11px;font-weight:900;cursor:pointer;width:100%;margin-top:8px}
+.btn-pass{background:#00FF88;color:#000;box-shadow:0 0 16px #00FF88}
+.btn-test{background:#FF6B00;color:#fff;box-shadow:0 0 16px #FF6B00}
+.btn-lock{background:#333;color:#aaa}
+.btn:disabled{opacity:.7;cursor:not-allowed}
+.bigGreen{background:linear-gradient(90deg,#00FF88,#00CC66);color:#000;padding:15px;border-radius:14px;font-weight:900;font-size:17px;width:100%;border:none;cursor:pointer;margin-top:16px;box-shadow:0 0 28px #00FF88}
+.bigGold{background:linear-gradient(90deg,#FFD700,#FFAA00);color:#000;padding:15px;border-radius:14px;font-weight:900;font-size:17px;width:100%;border:none;cursor:pointer;margin-top:16px;box-shadow:0 0 28px #FFD700}
+.report{background:#071026;border:2px solid #00FF88;border-radius:16px;padding:16px;margin-top:16px;display:none;box-shadow:0 0 25px rgba(0,255,136,.3)}
+.report.show{display:block}
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#071026;border:1px solid #FFD700;border-radius:14px;padding:14px;text-align:center}
+.stat b{font-size:24px;color:#FFD700;display:block}
+.testRow{background:#071026;border:1px solid #444;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6}
